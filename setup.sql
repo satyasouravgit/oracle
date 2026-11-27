@@ -1,0 +1,20 @@
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+
+CREATE TABLE demo_transactions (
+    txn_id NUMBER PRIMARY KEY,
+    account_id NUMBER NOT NULL,
+    txn_date DATE NOT NULL,
+    amount NUMBER(12,2) NOT NULL
+);
+
+INSERT INTO demo_transactions (txn_id, account_id, txn_date, amount)
+SELECT LEVEL,
+       MOD(LEVEL, 1000) + 1,
+       DATE '2026-01-01' + MOD(LEVEL, 365),
+       MOD(LEVEL, 20000) / 100 + 1
+FROM dual
+CONNECT BY LEVEL <= 100000;
+
+COMMIT;
+
+EXEC DBMS_STATS.GATHER_TABLE_STATS(USER, 'DEMO_TRANSACTIONS');
